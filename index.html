@@ -1,17 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Quiz Game</title>
     <link rel="stylesheet" href="style.css" />
+  </head>
   <body>
     <div class="container">
-      <h1 style="margin-bottom: 2px;">Quiz App</h1>
-      <h4 style="margin-top: 0px;">20 Questions</h4>
-      <div id="quiz"></div>
-      <div id="result" class="result"></div>
-      <button id="submit" class="button">Submit</button>
-      <button id="retry" class="button hide">Retry</button>
-      <button id="showAnswer" class="button hide">Show Answer</button>
+      <h1>Quiz App</h1>
+      <div class="card">
+        <div id="quizArea">
+          <div class="top">
+            <span id="counter"></span>
+            <span id="scoreLive"></span>
+          </div>
+          <div class="bar"><span id="progress"></span></div>
+          <div id="quiz"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="actions">
+            <button id="submit" disabled>Check answer</button>
+            <button id="next" hidden>Next question</button>
+          </div>
+        </div>
+
+        <div id="result" hidden>
+          <div>Quiz complete</div>
+          <div class="score" id="finalScore"></div>
+          <div id="message"></div>
+          <div class="actions" style="justify-content: center">
+            <button id="retry">Try again</button>
+            <button id="showAnswer" class="ghost">Review mistakes</button>
+          </div>
+          <div class="review" id="review"></div>
+        </div>
+      </div>
     </div>
     <script src="script.js"></script>
   </body>
