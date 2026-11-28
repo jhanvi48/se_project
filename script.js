@@ -120,6 +120,7 @@ const $ = id => document.getElementById(id);
 const quizContainer = $("quiz"), resultContainer = $("result"), quizArea = $("quizArea");
 const submitButton = $("submit"), nextButton = $("next"), retryButton = $("retry"), showAnswerButton = $("showAnswer");
 const feedback = $("feedback"), review = $("review");
+const POINTS_PER_QUESTION = 10;
 
 let currentQuestion = 0, score = 0, incorrectAnswers = [], answered = false;
 
@@ -192,7 +193,8 @@ function checkAnswer() {
   });
 
   if (isRight) {
-    score++;
+    score += POINTS_PER_QUESTION;   // was: score++
+    feedback.textContent = "Correct! +10 points";
     feedback.textContent = "Correct! Nice work.";
     feedback.className = "feedback right";
   } else {
@@ -219,9 +221,15 @@ function displayResult() {
   resultContainer.hidden = false;
   review.innerHTML = "";
   showAnswerButton.hidden = incorrectAnswers.length === 0;
-  $("finalScore").textContent = `${score} / ${quizData.length}`;
-  const pct = score / quizData.length;
-  $("message").textContent = pct === 1 ? "Perfect score!" : pct >= 0.6 ? "Good job, keep going!" : "Keep practicing, you'll get there.";
+
+  const maxScore = quizData.length * POINTS_PER_QUESTION;
+  $("finalScore").textContent = `${score} / ${maxScore}`;
+
+  const pct = score / maxScore;
+  $("message").textContent =
+    pct === 1 ? "Perfect score!" :
+    pct >= 0.6 ? "Good job, keep going!" :
+    "Keep practicing, you'll get there.";
 }
 
 function retryQuiz() {
