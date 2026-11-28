@@ -10,9 +10,9 @@ const quizData = [
     answer: "Jupiter",
   },
   {
-    question: "Which country won the FIFA World Cup in 2018?",
-    options: ["Brazil", "Germany", "France", "Argentina"],
-    answer: "France",
+  question: "Who founded the Mauryan Empire?",
+  options: ["Ashoka", "Chandragupta Maurya", "Bindusara", "Harshavardhana"],
+  answer: "Chandragupta Maurya",
   },
   {
     question: "What is the tallest mountain in the world?",
@@ -75,19 +75,14 @@ const quizData = [
     answer: "Hydrogen",
   },
   {
-    question: "Who wrote 'Romeo and Juliet'?",
-    options: [
-      "Charles Dickens",
-      "William Shakespeare",
-      "Mark Twain",
-      "Leo Tolstoy",
-    ],
-    answer: "William Shakespeare",
+  question: "Which war led Emperor Ashoka to embrace Buddhism?",
+  options: ["Battle of Hydaspes", "Battle of Kalinga", "Battle of Tarain", "Battle of Haldighati"],
+  answer: "Battle of Kalinga",
   },
   {
-    question: "What is the smallest country in the world?",
-    options: ["Monaco", "San Marino", "Liechtenstein", "Vatican City"],
-    answer: "Vatican City",
+  question: "In which year did the Jallianwala Bagh massacre take place?",
+  options: ["1905", "1919", "1930", "1942"],
+  answer: "1919",
   },
   {
     question: "Which planet is known for its rings?",
@@ -95,14 +90,9 @@ const quizData = [
     answer: "Saturn",
   },
   {
-    question: "Who discovered penicillin?",
-    options: [
-      "Marie Curie",
-      "Alexander Fleming",
-      "Louis Pasteur",
-      "Isaac Newton",
-    ],
-    answer: "Alexander Fleming",
+  question: "Chilika Lake, the largest coastal lagoon in India, is located in which state?",
+  options: ["Andhra Pradesh", "West Bengal", "Odisha", "Tamil Nadu"],
+  answer: "Odisha",
   },
   {
     question: "Which continent is the Sahara Desert located on?",
@@ -110,26 +100,28 @@ const quizData = [
     answer: "Africa",
   },
   {
-    question: "What is the main ingredient in guacamole?",
-    options: ["Tomato", "Avocado", "Onion", "Pepper"],
-    answer: "Avocado",
+  question: "Through how many Indian states does the Tropic of Cancer pass?",
+  options: ["6", "8", "10", "12"],
+  answer: "8",
   },
   {
     question: "Which country is known as the Land of the Rising Sun?",
     options: ["China", "South Korea", "Thailand", "Japan"],
     answer: "Japan",
   },
+  {
+  question: "What is the southernmost point of India called?",
+  options: ["Kanyakumari", "Indira Point", "Rameswaram", "Cape Comorin"],
+  answer: "Indira Point",
+  },
 ];
 
-const quizContainer = document.getElementById("quiz");
-const resultContainer = document.getElementById("result");
-const submitButton = document.getElementById("submit");
-const retryButton = document.getElementById("retry");
-const showAnswerButton = document.getElementById("showAnswer");
+const $ = id => document.getElementById(id);
+const quizContainer = $("quiz"), resultContainer = $("result"), quizArea = $("quizArea");
+const submitButton = $("submit"), nextButton = $("next"), retryButton = $("retry"), showAnswerButton = $("showAnswer");
+const feedback = $("feedback"), review = $("review");
 
-let currentQuestion = 0;
-let score = 0;
-let incorrectAnswers = [];
+let currentQuestion = 0, score = 0, incorrectAnswers = [], answered = false;
 
 function shuffleArray(array) {
   for (let i = array.length - 1; i > 0; i--) {
@@ -138,108 +130,120 @@ function shuffleArray(array) {
   }
 }
 
+function updateHeader() {
+  $("counter").textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+  $("scoreLive").textContent = `Score: ${score}`;
+  $("progress").style.width = `${(currentQuestion / quizData.length) * 100}%`;
+}
+
 function displayQuestion() {
-  const questionData = quizData[currentQuestion];
+  answered = false;
+  const q = quizData[currentQuestion];
+  updateHeader();
+  feedback.textContent = ""; feedback.className = "feedback";
+  submitButton.hidden = false; submitButton.disabled = true; nextButton.hidden = true;
 
-  const questionElement = document.createElement("div");
-  questionElement.className = "question";
-  questionElement.innerHTML = `${currentQuestion + 1}.${questionData.question}`;
+  const questionEl = document.createElement("div");
+  questionEl.className = "question";
+  questionEl.textContent = q.question;
 
-  const optionsElement = document.createElement("div");
-  optionsElement.className = "options";
+  const optionsEl = document.createElement("div");
+  optionsEl.className = "options";
 
-  const shuffledOptions = [...questionData.options];
-  shuffleArray(shuffledOptions);
+  const shuffled = [...q.options];
+  shuffleArray(shuffled);
 
-  for (let i = 0; i < shuffledOptions.length; i++) {
-    const option = document.createElement("label");
-    option.className = "option";
-
+  shuffled.forEach(text => {
+    const label = document.createElement("label");
+    label.className = "option";
     const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = "quiz";
-    radio.value = shuffledOptions[i];
-
-    const optionText = document.createTextNode(shuffledOptions[i]);
-
-    option.appendChild(radio);
-    option.appendChild(optionText);
-    optionsElement.appendChild(option);
-  }
+    radio.type = "radio"; radio.name = "quiz"; radio.value = text;
+    radio.addEventListener("change", () => {
+      if (answered) return;
+      optionsEl.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+      label.classList.add("selected");
+      submitButton.disabled = false;
+    });
+    label.append(radio, document.createTextNode(text));
+    optionsEl.appendChild(label);
+  });
 
   quizContainer.innerHTML = "";
-  quizContainer.appendChild(questionElement);
-  quizContainer.appendChild(optionsElement);
+  quizContainer.append(questionEl, optionsEl);
 }
 
 function checkAnswer() {
-  const selectedOption = document.querySelector('input[name="quiz"]:checked');
-  if (selectedOption) {
-    const answer = selectedOption.value;
-    if (answer === quizData[currentQuestion].answer) {
-      score++;
-    } else {
-      incorrectAnswers.push({
-        question: quizData[currentQuestion].question,
-        incorrectAnswer: answer,
-        correctAnswer: quizData[currentQuestion].answer,
-      });
-    }
-    currentQuestion++;
-    selectedOption.checked = false;
-    if (currentQuestion < quizData.length) {
-      displayQuestion();
-    } else {
-      displayResult();
-    }
+  const selected = document.querySelector('input[name="quiz"]:checked');
+  if (!selected || answered) return;
+  answered = true;
+
+  const q = quizData[currentQuestion];
+  const isRight = selected.value === q.answer;
+
+  document.querySelectorAll(".option").forEach(opt => {
+    const input = opt.querySelector("input");
+    input.disabled = true;
+    opt.classList.add("locked");
+    opt.classList.remove("selected");
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    if (input.value === q.answer) { opt.classList.add("correct"); mark.textContent = "✓"; opt.appendChild(mark); }
+    else if (input === selected) { opt.classList.add("wrong"); mark.textContent = "✗"; opt.appendChild(mark); }
+  });
+
+  if (isRight) {
+    score++;
+    feedback.textContent = "Correct! Nice work.";
+    feedback.className = "feedback right";
+  } else {
+    incorrectAnswers.push({ question: q.question, incorrectAnswer: selected.value, correctAnswer: q.answer });
+    feedback.textContent = `Not quite. The correct answer is "${q.answer}".`;
+    feedback.className = "feedback wrong";
   }
+
+  $("scoreLive").textContent = `Score: ${score}`;
+  submitButton.hidden = true;
+  nextButton.hidden = false;
+  nextButton.textContent = currentQuestion === quizData.length - 1 ? "See results" : "Next question";
+  nextButton.focus();
+}
+
+function nextQuestion() {
+  currentQuestion++;
+  if (currentQuestion < quizData.length) displayQuestion();
+  else displayResult();
 }
 
 function displayResult() {
-  quizContainer.style.display = "none";
-  submitButton.style.display = "none";
-  retryButton.style.display = "inline-block";
-  showAnswerButton.style.display = "inline-block";
-  resultContainer.innerHTML = `You scored ${score} out of ${quizData.length}!`;
+  quizArea.hidden = true;
+  resultContainer.hidden = false;
+  review.innerHTML = "";
+  showAnswerButton.hidden = incorrectAnswers.length === 0;
+  $("finalScore").textContent = `${score} / ${quizData.length}`;
+  const pct = score / quizData.length;
+  $("message").textContent = pct === 1 ? "Perfect score!" : pct >= 0.6 ? "Good job, keep going!" : "Keep practicing, you'll get there.";
 }
 
 function retryQuiz() {
-  currentQuestion = 0;
-  score = 0;
-  incorrectAnswers = [];
-  quizContainer.style.display = "block";
-  submitButton.style.display = "inline-block";
-  retryButton.style.display = "none";
-  showAnswerButton.style.display = "none";
-  resultContainer.innerHTML = "";
+  currentQuestion = 0; score = 0; incorrectAnswers = [];
+  resultContainer.hidden = true; quizArea.hidden = false;
   displayQuestion();
 }
 
 function showAnswer() {
-  quizContainer.style.display = "none";
-  submitButton.style.display = "none";
-  retryButton.style.display = "inline-block";
-  showAnswerButton.style.display = "none";
-
-  let incorrectAnswersHtml = "";
-  for (let i = 0; i < incorrectAnswers.length; i++) {
-    incorrectAnswersHtml += `
-        <p>
-          <strong>Question:</strong> ${incorrectAnswers[i].question}<br>
-          <strong>Your Answer:</strong> ${incorrectAnswers[i].incorrectAnswer}<br>
-          <strong>Correct Answer:</strong> ${incorrectAnswers[i].correctAnswer}
-        </p>
-      `;
-  }
-
-  resultContainer.innerHTML = `
-      <p>You scored ${score} out of ${quizData.length}!</p>
-      <p>Incorrect Answers:</p>
-      ${incorrectAnswersHtml}
-    `;
+  review.innerHTML = "";
+  incorrectAnswers.forEach(item => {
+    const div = document.createElement("div");
+    div.innerHTML = `<strong>Question:</strong> ${item.question}<br>
+      <strong>Your answer:</strong> ${item.incorrectAnswer}<br>
+      <strong>Correct answer:</strong> <b class="ok">${item.correctAnswer}</b>`;
+    review.appendChild(div);
+  });
+  showAnswerButton.hidden = true;
 }
 
 submitButton.addEventListener("click", checkAnswer);
+nextButton.addEventListener("click", nextQuestion);
 retryButton.addEventListener("click", retryQuiz);
 showAnswerButton.addEventListener("click", showAnswer);
 
